@@ -35,8 +35,9 @@
 
 ## 직접 빌드하기
 
-- GitHub에 `main` 브랜치로 푸시하면 **Actions → Build APK**가 자동으로 돌고, 성공하면 `v1.0.0` 릴리스에 APK가 붙습니다.
 - 수동 실행: 저장소의 **Actions** 탭 → **Build APK** → **Run workflow**.
+- `main` 브랜치에 푸시하면 **Build APK**가 자동으로 돌고, 성공하면 `v1.0.0` 릴리스에 APK가 붙습니다.
+  (워크플로 파일 `.github/workflows/build-apk.yml`이 저장소에 들어 있어야 동작합니다. 현재 릴리스의 APK는 같은 소스로 로컬에서 `gradle :app:assembleDebug`로 빌드한 것입니다.)
 
 | 항목 | 값 |
 | --- | --- |
