@@ -17,16 +17,19 @@
     --surface: #F4F8FD;
     --line: #E0EAF6;
     --white: #FFFFFF;
+    --bg: #EAF2FB;
+    --card-line: #D4E3F5;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
     height: 100%;
     overflow: hidden;
-    background: #EAF4FF;
+    background: var(--bg);
     color: var(--ink);
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    font-family: 'Pretendard', 'Noto Sans CJK KR', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
     overscroll-behavior: none;
     -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
   }
   button, input { font-family: inherit; }
 
@@ -37,16 +40,117 @@
     height: 100dvh;
     display: flex;
     flex-direction: column;
-    background: #EAF4FF;
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));
+    background: var(--bg);
+  }
+  .main-col {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
   }
 
-  /* ───────── 지도 영역 ───────── */
+  /* ───────── 상단 헤더 (제목 + 실시간 알약) ───────── */
+  .topbar {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+  }
+  .app-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .live-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 11px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(15,23,42,.06);
+    cursor: pointer;
+    white-space: nowrap;
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .live-pill::after { content: ''; position: absolute; inset: -6px; border-radius: 999px; }
+  .live-pill:active { background: var(--tint); }
+  .live-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(14,132,255,.18);
+    flex: none;
+  }
+  .live-pill.refreshing .live-dot { animation: pulse 0.8s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(14,132,255,.20); opacity: 1; }
+    50% { box-shadow: 0 0 0 5px rgba(14,132,255,.10); opacity: 0.55; }
+  }
+
+  /* ───────── 상단 지역 알약 칩 (전국·일산·속초·영천·경산·대구) ───────── */
+  .regions {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 10px;
+    padding: 4px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.05);
+  }
+  .region-btn {
+    position: relative;
+    height: 36px;
+    min-width: 0;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink2);
+    white-space: nowrap;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .region-btn::after { content: ''; position: absolute; inset: -4px 0; border-radius: 999px; }
+  .region-btn:active { background: var(--tint); }
+  .region-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(14,132,255,.32);
+  }
+
+  /* ───────── 지도 영역 (둥근 카드) ───────── */
   .stage {
     position: relative;
     flex: 1 1 auto;
     min-height: 0;
+    margin-top: 10px;
+    border-radius: 22px;
     overflow: hidden;
     background: #DCE8F4;
+    box-shadow: 0 0 0 1px var(--card-line), 0 8px 22px rgba(14,132,255,.10);
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -61,160 +165,125 @@
     width: 100%;
     height: 100%;
   }
-  #baseCanvas { filter: saturate(0.92) brightness(1.04) contrast(0.96); }
+  #baseCanvas { filter: saturate(0.85) brightness(1.07) contrast(0.95); }
   #radarCanvas { pointer-events: none; }
   .top-fade {
     position: absolute;
     top: 0; left: 0; right: 0;
-    height: 104px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 100%);
+    height: 80px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0) 100%);
     pointer-events: none;
     z-index: 1;
   }
 
-  /* ───────── 핀 ───────── */
-  #pins { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  /* ───────── 핀 (선택: 흰 말풍선 / 나머지: 짙은 태그) ───────── */
+  #pins { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
   .pin { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
   .pin > * { position: absolute; left: 0; top: 0; white-space: nowrap; }
   .pin-dot {
-    width: 8px; height: 8px;
+    width: 10px; height: 10px;
     border-radius: 50%;
     background: var(--accent);
     border: 2px solid #fff;
-    box-shadow: 0 2px 6px rgba(15,23,42,0.28);
+    box-shadow: 0 2px 6px rgba(15,23,42,.3);
     transform: translate(-50%, -50%);
   }
-  .pin-tag {
-    transform: translate(-50%, calc(-100% - 12px));
-    background: rgba(15,23,42,0.88);
-    color: #fff;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-    padding: 2.5px 7px 2px;
-    border-radius: 999px;
-    box-shadow: 0 2px 8px rgba(15,23,42,0.25);
-    line-height: 1.35;
+  .pin.selected .pin-dot {
+    width: 12px; height: 12px;
+    border-width: 2.5px;
+    box-shadow: 0 2px 8px rgba(14,132,255,.45);
   }
-  .pin.tag-left .pin-tag { transform: translate(calc(-100% - 9px), -50%); }
-  .pin.tag-bottom .pin-tag { transform: translate(-50%, 10px); }
-  .pin.tag-right .pin-tag { transform: translate(9px, -50%); }
-
   .pin-bubble {
-    transform: translate(-50%, calc(-100% - 15px));
-    display: flex;
+    display: none;
     align-items: center;
-    gap: 5px;
-    background: #fff;
+    gap: 4px;
+    transform: translate(-50%, calc(-100% - 14px));
+    background: #FFFFFF;
     border: 2px solid var(--accent);
     border-radius: 999px;
-    padding: 5px 11px;
-    font-size: 13px;
+    padding: 4px 10px;
+    font-size: 12.5px;
     font-weight: 800;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.02em;
     color: var(--ink);
-    box-shadow: 0 6px 18px rgba(14,132,255,0.24);
-    line-height: 1.25;
+    line-height: 1.35;
+    box-shadow: 0 5px 14px rgba(14,132,255,.26);
   }
-  .pin-temp { color: var(--accent); font-weight: 800; }
+  .pin-bubble .pin-temp { color: var(--accent); font-weight: 800; }
   .pin-stem {
+    display: none;
     width: 2px; height: 8px;
     background: var(--accent);
     transform: translate(-50%, calc(-100% - 6px));
   }
-  .pin .pin-bubble, .pin .pin-stem { display: none; }
-  .pin.selected .pin-tag { display: none; }
-  .pin.selected .pin-bubble { display: flex; }
-  .pin.selected .pin-stem { display: block; }
-  .pin.selected .pin-dot {
-    width: 12px; height: 12px;
-    border-width: 2.5px;
-    box-shadow: 0 2px 8px rgba(14,132,255,0.45);
+  .pin-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transform: translate(-50%, calc(-100% - 10px));
+    background: rgba(15,23,42,.88);
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    line-height: 1.35;
+    box-shadow: 0 2px 8px rgba(15,23,42,.25);
   }
+  .pin-tag .pin-temp { color: var(--accent-soft); font-weight: 800; }
+  .pin.tag-left .pin-tag { transform: translate(calc(-100% - 10px), -50%); }
+  .pin.tag-bottom .pin-tag { transform: translate(-50%, 10px); }
+  .pin.tag-right .pin-tag { transform: translate(10px, -50%); }
+  .pin.flip .pin-bubble { transform: translate(-50%, 14px); }
+  .pin.flip .pin-stem { transform: translate(-50%, 6px); }
+  .pin.selected .pin-tag { display: none; }
+  .pin.selected .pin-bubble { display: inline-flex; }
+  .pin.selected .pin-stem { display: block; }
+  .pin.sub .pin-dot { display: none; }
+  .pin.sub.selected .pin-dot { display: block; }
 
-  /* ───────── 상단 오버레이 ───────── */
+  /* ───────── 지도 위 오버레이 (범례 · 확대축소) ───────── */
   .legend-card {
     position: absolute;
-    top: calc(12px + env(safe-area-inset-top));
-    left: 14px;
+    left: 10px;
+    top: 10px;
     z-index: 6;
-    background: rgba(255,255,255,0.95);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    border-radius: 16px;
-    padding: 9px 12px 7px;
-    box-shadow: 0 4px 16px rgba(15,23,42,0.10);
-    border: 1px solid rgba(224,234,246,0.9);
+    background: rgba(255,255,255,0.94);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 6px 9px 5px;
+    box-shadow: 0 3px 10px rgba(15,23,42,.10);
     pointer-events: none;
   }
   .legend-grad {
-    width: 152px; height: 7px;
+    width: 122px; height: 5px;
     border-radius: 99px;
-    background: linear-gradient(90deg, #5CE1FF 0%, #0095FF 20%, #1ED760 40%, #FFE033 58%, #FF7A00 74%, #E60023 88%, #7B2CBF 100%);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
+    background: linear-gradient(90deg,#5CE1FF 0%,#0095FF 22%,#1ED760 42%,#FFE033 60%,#FF7A00 76%,#E60023 90%,#7B2CBF 100%);
   }
   .legend-labels {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    font-size: 10px;
-    font-weight: 600;
+    width: 122px;
+    font-size: 9px;
+    font-weight: 700;
     color: var(--ink2);
-    letter-spacing: -0.1px;
-    width: 152px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
   }
-  .legend-labels .unit { color: var(--muted); font-weight: 600; margin-left: 2px; }
-
-  .live-pill {
-    position: absolute;
-    top: calc(14px + env(safe-area-inset-top));
-    right: 14px;
-    z-index: 6;
-    height: 38px;
-    padding: 0 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border-radius: 999px;
-    border: 1px solid rgba(224,234,246,0.9);
-    background: rgba(255,255,255,0.95);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 4px 14px rgba(15,23,42,0.10);
-    font-size: 12.5px;
-    font-weight: 800;
-    letter-spacing: -0.2px;
-    color: var(--ink);
-    cursor: pointer;
-  }
-  .live-pill::after { content: ''; position: absolute; inset: -5px; border-radius: 999px; }
-  .live-pill:active { background: var(--tint); }
-  .live-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px rgba(14,132,255,0.20);
-    flex: none;
-  }
-  .live-pill.refreshing .live-dot { animation: pulse 0.8s ease-in-out infinite; }
-  @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 0 2px rgba(14,132,255,0.20); opacity: 1; }
-    50% { box-shadow: 0 0 0 5px rgba(14,132,255,0.10); opacity: 0.55; }
-  }
-
   .zoom-stack {
     position: absolute;
-    top: calc(66px + env(safe-area-inset-top));
-    right: 14px;
+    right: 10px;
+    top: 10px;
     z-index: 6;
     display: flex;
     flex-direction: column;
-    background: rgba(255,255,255,0.95);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    border-radius: 16px;
-    border: 1px solid rgba(224,234,246,0.9);
-    box-shadow: 0 4px 14px rgba(15,23,42,0.10);
+    background: rgba(255,255,255,0.94);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 3px 10px rgba(15,23,42,.10);
     overflow: hidden;
   }
   .zoom-stack button {
@@ -223,7 +292,7 @@
     background: transparent;
     color: var(--ink);
     font-size: 22px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1;
     cursor: pointer;
     display: flex;
@@ -232,69 +301,30 @@
   }
   .zoom-stack button:active { background: var(--tint); }
   .zoom-stack button:disabled { opacity: 0.35; }
-  .zoom-div { height: 1px; margin: 0 10px; background: var(--line); }
+  .zoom-div { height: 1px; background: var(--line); }
 
-  /* ───────── 지역 빠른 이동 (한 줄 6개) ───────── */
-  .region-bar {
-    position: absolute;
-    left: 14px;
-    right: 14px;
-    bottom: 30px;
-    z-index: 8;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 2px;
-    padding: 4px;
-    border-radius: 999px;
-    background: rgba(255,255,255,0.96);
-    box-shadow: 0 8px 24px rgba(15,23,42,0.14);
-    border: 1px solid rgba(224,234,246,0.9);
-  }
-  .region-btn {
-    height: 44px;
-    min-width: 0;
-    border: none;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--ink);
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-  .region-btn:active { background: var(--tint); }
-  .region-btn.active {
-    background: var(--accent);
-    color: #fff;
-    box-shadow: 0 3px 10px rgba(14,132,255,0.35);
-  }
-
-  /* ───────── 하단 시트 ───────── */
+  /* ───────── 플로팅 흰색 시트 ───────── */
   .sheet {
     position: relative;
     z-index: 5;
     flex: 0 0 auto;
-    margin-top: -20px;
-    background: #fff;
-    border-radius: 24px 24px 0 0;
-    box-shadow: 0 -10px 30px rgba(15,23,42,0.10);
-    padding: 8px 16px calc(10px + env(safe-area-inset-bottom));
+    margin: -18px 4px 0;
+    background: #FFFFFF;
+    border-radius: 24px;
+    border: 1px solid #EAF1FA;
+    box-shadow: 0 -8px 24px rgba(15,23,42,.10), 0 2px 8px rgba(15,23,42,.04);
+    padding: 0 14px calc(12px + env(safe-area-inset-bottom));
     max-height: 62dvh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
-  /* 손잡이: 화면을 가로지르는 44px 터치 영역(보이는 막대는 그대로 38×4) */
+  /* 손잡이: 화면을 가로지르는 44px 터치 영역 (보이는 막대는 36×4) */
   .sheet-grip {
     position: relative;
     display: block;
-    width: calc(100% + 32px);
+    width: calc(100% + 28px);
     height: 44px;
-    margin: -8px -16px -23px;
+    margin: 0 -14px -24px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -304,13 +334,13 @@
     user-select: none;
     -webkit-touch-callout: none;
   }
-  .sheet-grip:focus-visible { outline: 2px solid var(--accent); outline-offset: -7px; border-radius: 14px; }
+  .sheet-grip:focus-visible { outline: 2px solid var(--accent); outline-offset: -8px; border-radius: 16px; }
   .sheet-grip.dragging { cursor: grabbing; }
   .grabber {
     position: absolute;
     left: 50%;
     top: 8px;
-    width: 38px; height: 4px;
+    width: 36px; height: 4px;
     margin: 0;
     transform: translateX(-50%);
     border-radius: 99px;
@@ -321,7 +351,6 @@
   .sheet-grip.dragging .grabber,
   .sheet-grip:active .grabber { width: 46px; background: #9CC4EC; transition: none; }
 
-  /* 접기/펼치기 높이 전환 (지도 영역이 시트 높이에 맞춰 함께 커지고 줄어든다) */
   .sheet.sheet-anim { transition: height 260ms cubic-bezier(0.22, 0.8, 0.24, 1); overflow: hidden; }
   .sheet.dragging { overflow: hidden; }
   .sheet.collapsed { overflow: hidden; }
@@ -329,8 +358,7 @@
   .sheet-head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
+    gap: 6px;
     min-width: 0;
     touch-action: none;
     -webkit-user-select: none;
@@ -338,9 +366,9 @@
     -webkit-touch-callout: none;
   }
   .sheet-head h1 {
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 800;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.03em;
     color: var(--ink);
     white-space: nowrap;
     flex: none;
@@ -349,10 +377,10 @@
     flex: none;
     background: var(--tint);
     color: var(--accent);
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: -0.2px;
-    padding: 5px 9px;
+    letter-spacing: -0.02em;
+    padding: 4px 8px;
     border-radius: 999px;
     white-space: nowrap;
   }
@@ -367,10 +395,10 @@
     background: var(--surface);
     border: 1px solid var(--line);
     color: var(--ink2);
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: -0.2px;
-    padding: 6px 10px;
+    letter-spacing: -0.02em;
+    padding: 5px 9px;
     border-radius: 999px;
   }
   .next-chip.muted { color: var(--muted); }
@@ -378,16 +406,18 @@
   .timeline {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 8px 12px 6px 8px;
-    margin-bottom: 10px;
+    border-radius: 16px;
+    padding: 6px 10px 5px 7px;
+    margin-top: 9px;
   }
   .play-btn {
+    position: relative;
     flex: none;
-    width: 44px; height: 44px;
+    width: 40px; height: 40px;
+    margin: 2px;
     border-radius: 50%;
     border: none;
     background: var(--accent);
@@ -395,11 +425,12 @@
     display: grid;
     place-items: center;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(14,132,255,0.32);
+    box-shadow: 0 4px 10px rgba(14,132,255,.30);
     transition: transform 0.1s ease;
   }
+  .play-btn::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; }
   .play-btn:active { transform: scale(0.94); }
-  .play-btn svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+  .play-btn svg { width: 15px; height: 15px; fill: currentColor; display: block; }
   .play-btn .ico-pause { display: none; }
   .play-btn.playing .ico-play { display: none; }
   .play-btn.playing .ico-pause { display: block; }
@@ -418,71 +449,74 @@
   }
   .scrubber:focus { outline: none; }
   .scrubber::-webkit-slider-runnable-track {
-    height: 6px;
+    height: 5px;
     border-radius: 99px;
     background: linear-gradient(90deg, var(--accent-soft) 0%, var(--accent) var(--pct), #D9E7F7 var(--pct), #D9E7F7 100%);
   }
   .scrubber::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 22px; height: 22px;
+    width: 16px; height: 16px;
     border-radius: 50%;
     background: #fff;
     border: 3px solid var(--accent);
-    box-shadow: 0 2px 6px rgba(14,132,255,0.35);
-    margin-top: -8px;
+    box-shadow: 0 1px 5px rgba(14,132,255,.35);
+    margin-top: -5.5px;
   }
   .scrubber::-moz-range-track {
-    height: 6px;
+    height: 5px;
     border-radius: 99px;
     background: #D9E7F7;
   }
   .scrubber::-moz-range-progress {
-    height: 6px;
+    height: 5px;
     border-radius: 99px;
     background: linear-gradient(90deg, var(--accent-soft), var(--accent));
   }
   .scrubber::-moz-range-thumb {
-    width: 18px; height: 18px;
+    width: 16px; height: 16px;
     border-radius: 50%;
     background: #fff;
     border: 3px solid var(--accent);
-    box-shadow: 0 2px 6px rgba(14,132,255,0.35);
+    box-shadow: 0 1px 5px rgba(14,132,255,.35);
   }
   .time-labels {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
     color: var(--muted);
     padding: 0 2px 2px;
-    letter-spacing: -0.1px;
+    letter-spacing: -0.01em;
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   .time-labels span:last-child { color: var(--ink); font-weight: 800; }
+  .time-labels span:last-child b { font-weight: 800; color: var(--ink); }
 
-  /* 일산 3개 지점 선택 탭 (일산서구 → 일산동 → 일산동구) */
+  /* 일산 3개 지점 세그먼트 탭 (일산서구 → 일산동 → 일산동구) */
   .spot-tabs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2px;
-    padding: 4px;
-    margin-bottom: 10px;
+    padding: 3px;
+    margin-top: 9px;
     border-radius: 999px;
     background: var(--surface);
     border: 1px solid var(--line);
   }
   .spot-tab {
-    height: 44px;
+    position: relative;
+    height: 38px;
     min-width: 0;
     border: none;
     border-radius: 999px;
     background: transparent;
     color: var(--ink2);
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: 700;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.02em;
     white-space: nowrap;
     display: flex;
     align-items: center;
@@ -491,52 +525,50 @@
     padding: 0;
     transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   }
+  .spot-tab::after { content: ''; position: absolute; inset: -3px 0; border-radius: 999px; }
   .spot-tab:active { background: var(--tint); }
   .spot-tab.active {
     background: var(--accent);
     color: #fff;
-    box-shadow: 0 3px 10px rgba(14,132,255,0.32);
+    box-shadow: 0 2px 8px rgba(14,132,255,.30);
   }
 
-  .meta-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--ink2);
-    letter-spacing: -0.2px;
-    margin-bottom: 8px;
-    min-width: 0;
-  }
-  .meta-row .pm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .meta-row .pm-label { color: var(--ink2); }
-  .pm-grade { font-weight: 800; }
-  .pm-grade.good, .stat-value.good { color: var(--mint); }
-  .pm-grade.mid, .stat-value.mid { color: var(--ink2); }
-  .pm-grade.warn, .stat-value.warn { color: #E11D48; }
-  .meta-row .pm-station { font-weight: 800; color: var(--ink); }
-  .meta-right { color: var(--muted); white-space: nowrap; flex: none; }
-
+  /* 3×2 6개 항목 카드 그리드 */
   .stat-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 7px;
-    margin-bottom: 8px;
+    gap: 6px;
+    margin-top: 9px;
   }
   .stat {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 8px 9px 8px;
+    border-radius: 13px;
+    padding: 7px 8px 6px;
     display: flex;
     flex-direction: column;
     gap: 1px;
     min-width: 0;
   }
-  .stat-label { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: -0.2px; }
-  .stat-value { font-size: 16.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.4px; white-space: nowrap; line-height: 1.25; }
+  .stat-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .stat-value {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-value.good { color: var(--mint); }
+  .stat-value.mid { color: #334155; }
+  .stat-value.warn { color: #E11D48; }
   .stat-sub {
     font-size: 9.5px;
     font-weight: 600;
@@ -544,9 +576,25 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    min-height: 12px;
-    letter-spacing: -0.2px;
+    min-height: 13px;
+    letter-spacing: -0.02em;
   }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink2);
+    letter-spacing: -0.02em;
+    min-width: 0;
+  }
+  .meta-row .pm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .meta-row .pm-station { font-weight: 800; color: var(--ink); }
+  .meta-right { color: var(--muted); white-space: nowrap; flex: none; }
 
   .loading-box {
     background: var(--surface);
@@ -557,7 +605,7 @@
     color: var(--muted);
     font-size: 12.5px;
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-top: 9px;
   }
   .retry-btn {
     margin-top: 10px;
@@ -575,17 +623,42 @@
 
   .attribution {
     text-align: center;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 500;
-    color: var(--muted);
+    color: #94A3B8;
     line-height: 1.5;
-    letter-spacing: -0.1px;
-    padding-top: 2px;
+    letter-spacing: -0.01em;
+    padding-top: 6px;
   }
-  .attribution a { color: var(--muted); text-decoration: none; }
+  .attribution a { color: #94A3B8; text-decoration: none; }
   .attribution a:active { text-decoration: underline; }
 
-  /* ───────── 넓은 화면 ───────── */
+  /* ───────── 아주 짧은 화면 (예: 360×640) — 시트를 살짝 조여 지도를 더 보여 준다 ───────── */
+  @media (max-height: 700px) {
+    #app { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+    .topbar { min-height: 28px; }
+    .app-title { font-size: 18px; }
+    .regions { margin-top: 8px; padding: 3px; }
+    .region-btn { height: 34px; }
+    .region-btn::after { inset: -5px 0; }
+    .stage { margin-top: 8px; }
+    .sheet { margin-top: -14px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .timeline { margin-top: 7px; padding: 4px 9px 4px 6px; }
+    .play-btn { width: 36px; height: 36px; }
+    .play-btn::after { inset: -4px; }
+    .scrubber { height: 24px; }
+    .spot-tabs { margin-top: 7px; }
+    .spot-tab { height: 34px; }
+    .spot-tab::after { inset: -5px 0; }
+    .stat-grid { margin-top: 7px; gap: 5px; }
+    .stat { padding: 5px 8px 4px; }
+    .stat-value { font-size: 15px; }
+    .stat-sub { min-height: 12px; }
+    .meta-row { margin-top: 6px; }
+    .attribution { padding-top: 4px; }
+  }
+
+  /* ───────── 넓은 화면 (가로 배치) ───────── */
   @media (min-width: 760px) {
     #app {
       flex-direction: row;
@@ -595,53 +668,38 @@
       max-width: 1240px;
       margin: 0 auto;
     }
-    .stage {
-      flex: 1 1 auto;
-      border-radius: 24px;
-      box-shadow: 0 12px 40px rgba(15,23,42,0.12);
-    }
+    .main-col { flex: 1 1 auto; min-width: 0; }
+    .regions { width: min(520px, 100%); align-self: center; }
+    .stage { border-radius: 24px; }
     .sheet {
       flex: 0 0 408px;
       width: 408px;
-      margin-top: 0;
+      margin: 0;
       border-radius: 24px;
       max-height: none;
       padding: 18px 18px 14px;
-      box-shadow: 0 12px 40px rgba(15,23,42,0.10);
+      box-shadow: 0 12px 40px rgba(15,23,42,.10);
       overflow-y: auto;
     }
     .grabber { display: none; }
     .sheet-grip { display: none; }
-    .region-bar { left: 50%; right: auto; transform: translateX(-50%); width: min(480px, 64%); bottom: 16px; }
-    .sheet-head { margin-bottom: 14px; touch-action: auto; }
-    .sheet-head h1 { font-size: 21px; }
+    .sheet-head { touch-action: auto; }
+    .sheet-head h1 { font-size: 20px; }
+    .timeline { margin-top: 12px; }
   }
 </style>
 </head>
 <body>
 <div id="app">
-  <main id="stage" class="stage" aria-label="실시간 날씨 레이더 지도">
-    <canvas id="baseCanvas" aria-hidden="true"></canvas>
-    <canvas id="radarCanvas" aria-hidden="true"></canvas>
-    <div class="top-fade" aria-hidden="true"></div>
-    <div id="pins" aria-hidden="true"></div>
+  <div class="main-col">
+    <header class="topbar">
+      <div class="app-title">실시간 날씨 레이더</div>
+      <button id="liveBtn" class="live-pill" type="button" aria-label="레이더 새로고침">
+        <span class="live-dot" aria-hidden="true"></span><span id="liveText">실시간 --:--</span>
+      </button>
+    </header>
 
-    <div class="legend-card" role="img" aria-label="강수 강도 범례: 3, 15, 30, 50, 72 밀리미터 매시">
-      <div class="legend-grad"></div>
-      <div class="legend-labels"><span>3</span><span>15</span><span>30</span><span>50</span><span>72</span><span class="unit">mm/h</span></div>
-    </div>
-
-    <button id="liveBtn" class="live-pill" type="button" aria-label="레이더 새로고침">
-      <span class="live-dot" aria-hidden="true"></span><span id="liveText">실시간 --:--</span>
-    </button>
-
-    <div class="zoom-stack" role="group" aria-label="지도 확대 축소">
-      <button id="zoomIn" type="button" aria-label="확대">+</button>
-      <span class="zoom-div" aria-hidden="true"></span>
-      <button id="zoomOut" type="button" aria-label="축소">−</button>
-    </div>
-
-    <nav id="regionBar" class="region-bar" aria-label="지역 빠른 이동">
+    <nav id="regionBar" class="regions" aria-label="지역 빠른 이동">
       <button type="button" class="region-btn active" data-region="nation" aria-pressed="true">전국</button>
       <button type="button" class="region-btn" data-region="ilsan" aria-pressed="false">일산</button>
       <button type="button" class="region-btn" data-region="sokcho" aria-pressed="false">속초</button>
@@ -649,7 +707,25 @@
       <button type="button" class="region-btn" data-region="gyeongsan" aria-pressed="false">경산</button>
       <button type="button" class="region-btn" data-region="daegu" aria-pressed="false">대구</button>
     </nav>
-  </main>
+
+    <main id="stage" class="stage" aria-label="실시간 날씨 레이더 지도">
+      <canvas id="baseCanvas" aria-hidden="true"></canvas>
+      <canvas id="radarCanvas" aria-hidden="true"></canvas>
+      <div class="top-fade" aria-hidden="true"></div>
+      <div id="pins" aria-hidden="true"></div>
+
+      <div class="legend-card" role="img" aria-label="강수 강도 범례: 3, 15, 30, 50, 72 밀리미터 매시">
+        <div class="legend-grad"></div>
+        <div class="legend-labels"><span>3</span><span>15</span><span>30</span><span>50</span><span>72 mm/h</span></div>
+      </div>
+
+      <div class="zoom-stack" role="group" aria-label="지도 확대 축소">
+        <button id="zoomIn" type="button" aria-label="확대">+</button>
+        <span class="zoom-div" aria-hidden="true"></span>
+        <button id="zoomOut" type="button" aria-label="축소">−</button>
+      </div>
+    </main>
+  </div>
 
   <section id="sheet" class="sheet" aria-label="지역 날씨 정보">
     <button id="sheetGrip" class="sheet-grip" type="button" aria-expanded="true" aria-label="날씨 정보 접기" aria-controls="sheet">
@@ -684,6 +760,7 @@
 
 <script>
 (function () {
+
   'use strict';
 
   /* ───────────────── 기본 상수/상태 ───────────────── */
@@ -711,6 +788,20 @@
     { key: 'yeongcheon', label: '영천', lat: 35.9733, lon: 128.9386, tagPos: 'top' },
     { key: 'daegu', label: '대구', lat: 35.8714, lon: 128.6014, tagPos: 'left' },
     { key: 'gyeongsan', label: '경산', lat: 35.8251, lon: 128.7413, tagPos: 'bottom' }
+  ];
+  // 일산 3개 지점(일산서구 → 일산동 → 일산동구) 지도 핀: 행정복지센터/구청 실좌표
+  const ILSAN_SUB_PINS = [
+    { key: 'ilsan-seo', label: '일산서구', lat: 37.6779, lon: 126.7452 },
+    { key: 'ilsan-dong', label: '일산동', lat: 37.6873, lon: 126.7686 },
+    { key: 'ilsan-donggu', label: '일산동구', lat: 37.6589, lon: 126.7750 }
+  ];
+  const SUB_PIN_MIN_ZOOM = 9.2;   // 이 배율 이상이면 도시 핀 대신 일산 3지점 핀
+  const ILSAN_FOCUS_ZOOM = 9.7;   // 일산 선택 시 배율 (기본 지도 1.6배 확대 — A안 샘플과 같은 화면 범위)
+  // 선택된 지점(행)별 나머지 두 지점 태그 위치(열: 일산서구, 일산동, 일산동구) — 겹치지 않게 부챗살 배치
+  const SUB_TAG_TF = [
+    ['', 'translate(32px,-31px)', 'translate(-50%,10px)'],
+    ['translate(calc(-100% - 8px),-16px)', '', 'translate(-50%,10px)'],
+    ['translate(calc(-100% - 4px),10px)', 'translate(52px,-37px)', '']
   ];
   const DEFAULT_BASE_MAPS = [
     { key: 'nation', src: 'base-korea.webp', x0: 110592, y0: 48128, spanX: 4096, spanY: 5120, w: 1024, h: 1280 },
@@ -759,7 +850,7 @@
   const state = {
     regions: [],
     pins: [],
-    region: 'nation',
+    region: 'ilsan',
     spotIdx: 0,
     weather: {},
     weatherAt: {},
@@ -771,8 +862,8 @@
     fadeStart: 0,
     playing: false,
     playTimer: null,
-    center: { lat: 36.2, lon: 127.9 },
-    zoom: 6.5,
+    center: { lat: 37.6584, lon: 126.7689 },
+    zoom: 9.7,
     animRaf: 0,
     animating: false,
     lastRadarAt: 0,
@@ -781,6 +872,7 @@
   };
   let regionsByKey = {};
   const pinEls = {};
+  const subPinEls = [];
 
   /* ───────────────── 유틸 ───────────────── */
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -1084,17 +1176,31 @@
   function buildPins() {
     pinsLayer.innerHTML = '';
     for (const key in pinEls) delete pinEls[key];
+    subPinEls.length = 0;
     for (const p of state.pins) {
       const el = document.createElement('div');
       el.className = 'pin tag-' + (p.tagPos || 'top');
       el.dataset.key = p.key;
       el.innerHTML =
-        '<div class="pin-bubble"><span class="pin-name">' + esc(p.label) + '</span><span class="pin-temp">--°C</span></div>' +
-        '<div class="pin-tag"><span class="pin-name">' + esc(p.label) + '</span></div>' +
+        '<div class="pin-bubble"><span class="pin-name">' + esc(p.label) + '</span><span class="pin-temp">--°</span></div>' +
+        '<div class="pin-tag"><span class="pin-name">' + esc(p.label) + '</span><span class="pin-temp">--°</span></div>' +
         '<div class="pin-stem"></div>' +
         '<div class="pin-dot"></div>';
       pinsLayer.appendChild(el);
       pinEls[p.key] = el;
+    }
+    for (let i = 0; i < ILSAN_SUB_PINS.length; i++) {
+      const p = ILSAN_SUB_PINS[i];
+      const el = document.createElement('div');
+      el.className = 'pin sub';
+      el.dataset.key = p.key;
+      el.innerHTML =
+        '<div class="pin-bubble"><span class="pin-name">' + esc(p.label) + '</span><span class="pin-temp">--°</span></div>' +
+        '<div class="pin-tag"><span class="pin-name">' + esc(p.label) + '</span><span class="pin-temp">--°</span></div>' +
+        '<div class="pin-stem"></div>' +
+        '<div class="pin-dot"></div>';
+      pinsLayer.appendChild(el);
+      subPinEls.push(el);
     }
   }
 
@@ -1110,13 +1216,25 @@
     return null;
   }
 
+  function setPinTemp(el, temp) {
+    const txt = (temp == null || isNaN(temp)) ? '--°' : Math.round(temp) + '°';
+    const a = el.querySelector('.pin-bubble .pin-temp');
+    if (a && a.textContent !== txt) a.textContent = txt;
+    const b = el.querySelector('.pin-tag .pin-temp');
+    if (b && b.textContent !== txt) b.textContent = txt;
+  }
+
   function updatePins() {
-    const selKey = selectedPinKey();
+    const subMode = (state.region === 'ilsan' || state.region === 'nation') && state.zoom >= SUB_PIN_MIN_ZOOM;
     const cx = lonToX(state.center.lon, state.zoom);
     const cy = latToY(state.center.lat, state.zoom);
+    const selKey = selectedPinKey();
+
+    // 도시 핀 5개 (전국 보기·다른 도시 선택 시)
     for (const p of state.pins) {
       const el = pinEls[p.key];
       if (!el) continue;
+      if (subMode) { if (el.style.display !== 'none') el.style.display = 'none'; continue; }
       const px = lonToX(p.lon, state.zoom) - cx + W / 2;
       const py = latToY(p.lat, state.zoom) - cy + H / 2;
       if (px < -100 || px > W + 100 || py < -100 || py > H + 100) {
@@ -1127,11 +1245,40 @@
       el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)';
       const selected = p.key === selKey;
       if (el.classList.contains('selected') !== selected) el.classList.toggle('selected', selected);
-      if (selected) {
-        const temp = pinTemp(p.key);
-        const tempEl = el.querySelector('.pin-temp');
-        if (tempEl) tempEl.textContent = temp != null ? Math.round(temp) + '°C' : '--°C';
+      // 위쪽 범례·지도 끝에 말풍선이 가리지 않도록 필요하면 핀 아래로 뒤집는다
+      const flip = py < 52 || (py < 118 && px > -30 && px < 210);
+      if (el.classList.contains('flip') !== flip) el.classList.toggle('flip', flip);
+      setPinTemp(el, pinTemp(p.key));
+    }
+
+    // 일산 3지점 핀 (일산서구 → 일산동 → 일산동구): 선택한 지점은 흰 말풍선, 나머지는 짙은 태그
+    const w = state.weather.ilsan;
+    const spots = (w && Array.isArray(w.spots)) ? w.spots : [];
+    const selIdx = clampInt(state.spotIdx, 0, ILSAN_SUB_PINS.length - 1);
+    for (let i = 0; i < ILSAN_SUB_PINS.length; i++) {
+      const p = ILSAN_SUB_PINS[i];
+      const el = subPinEls[i];
+      if (!el) continue;
+      if (!subMode) { if (el.style.display !== 'none') el.style.display = 'none'; continue; }
+      const px = lonToX(p.lon, state.zoom) - cx + W / 2;
+      const py = latToY(p.lat, state.zoom) - cy + H / 2;
+      if (px < -140 || px > W + 140 || py < -140 || py > H + 140) {
+        if (el.style.display !== 'none') el.style.display = 'none';
+        continue;
       }
+      if (el.style.display === 'none') el.style.display = '';
+      el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)';
+      const selected = i === selIdx;
+      if (el.classList.contains('selected') !== selected) el.classList.toggle('selected', selected);
+      const sp = spots[i];
+      const name = (sp && sp.name) ? sp.name : p.label;
+      const bn = el.querySelector('.pin-bubble .pin-name');
+      if (bn && bn.textContent !== name) bn.textContent = name;
+      const tn = el.querySelector('.pin-tag .pin-name');
+      if (tn && tn.textContent !== name) tn.textContent = name;
+      const tag = el.querySelector('.pin-tag');
+      if (tag) tag.style.transform = SUB_TAG_TF[selIdx][i] || '';
+      setPinTemp(el, sp ? sp.temp_c : null);
     }
   }
 
@@ -1154,7 +1301,8 @@
     const r = regionsByKey[key];
     if (!r) return 6.5;
     if (key === 'nation') return Math.max(6.5, minZoom());
-    return Math.min(MAX_ZOOM, Math.max(r.z, cityMinZoom(r.map || key)));
+    const baseZ = key === 'ilsan' ? Math.max(r.z, ILSAN_FOCUS_ZOOM) : r.z;
+    return Math.min(MAX_ZOOM, Math.max(baseZ, cityMinZoom(r.map || key)));
   }
 
   function clampCenter(onlyKorea) {
@@ -1360,7 +1508,7 @@
     scrubber.style.setProperty('--pct', pct.toFixed(1) + '%');
     tStart.textContent = state.frames[0].label;
     tMid.textContent = state.frames[Math.floor((n - 1) / 2)].label;
-    tEnd.textContent = state.frames[n - 1].label + ' 현재';
+    tEnd.innerHTML = '<b>' + esc(state.frames[n - 1].label) + '</b> 현재';
     liveText.textContent = '실시간 ' + state.frames[n - 1].label;
   }
 
@@ -1776,8 +1924,14 @@
         '<span class="stat-sub">' + esc(it.sub || ' ') + '</span></div>';
     }
     html += '</div>';
+    let obs = '';
+    if (pm.observed_at) {
+      const om = String(pm.observed_at).match(/T(\d{2}:\d{2})/);
+      if (om) obs = om[1];
+    }
+    const metaRight = [pm.pm25 != null ? '초미세 ' + Math.round(pm.pm25) : '', obs ? obs + ' 관측' : ''].filter(Boolean).join(' · ');
     html += '<div class="meta-row"><span class="pm"><span class="pm-label">측정소</span> <b class="pm-station">' + esc(pm.station || '—') + '</b></span>' +
-      '<span class="meta-right">' + (pm.pm25 != null ? '초미세 ' + Math.round(pm.pm25) : '') + '</span></div>';
+      '<span class="meta-right">' + esc(metaRight) + '</span></div>';
     return html;
   }
 
@@ -2132,7 +2286,7 @@
     updateRegionButtons();
     updateTimelineUI();
     updatePlayBtn();
-    focusRegion('nation', true);
+    focusRegion('ilsan', true);
     renderAll();
     state.lastRadarAt = Date.now();
 
